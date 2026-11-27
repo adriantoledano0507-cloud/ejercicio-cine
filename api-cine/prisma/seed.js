@@ -1,43 +1,31 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from "../src/lib/prisma.js";
 
 async function main() {
-  // 1. Crear un director de ejemplo
   const director = await prisma.director.upsert({
     where: { id: 1 },
     update: {},
-    create: {
-      id: 1,
-      nombre: "Christopher Nolan",
-      nacionalidad: "Británico",
-    },
+    create: { id: 1, nombre: "Christopher Nolan" },
   });
 
-  // 2. Crear un cine de ejemplo
   const cine = await prisma.cine.upsert({
     where: { id: 1 },
     update: {},
-    create: {
-      id: 1,
-      nombre: "Cinesa Diagonal",
-      ciudad: "Barcelona",
-    },
+    create: { id: 1, nombre: "Cinesa Diagonal" },
   });
 
-  // 3. Crear una película de ejemplo (ajusta los campos según tu schema.prisma si es necesario)
   await prisma.pelicula.upsert({
     where: { id: 1 },
     update: {},
     create: {
       id: 1,
       titulo: "Origen (Inception)",
-      duracion: 148,
+      categoria: "Ciencia ficción",
       directorId: director.id,
+      cines: { connect: [{ id: cine.id }] },
     },
   });
 
-  console.log("¡Semilla ejecutada correctamente con datos de cine!");
+  console.log("Semilla ejecutada correctamente");
 }
 
 main()
